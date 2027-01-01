@@ -1,0 +1,76 @@
+{% extends 'core/base.html' %}
+{% block title %}My Attendance - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <h3 class="fw-bold mb-3">My Attendance</h3>
+
+  <div class="d-flex flex-column gap-4">
+    {% for block in course_blocks %}
+      <div class="card stat-card p-4 bg-white border-start border-4 {% if block.stats.below_criteria %}border-danger{% else %}border-success{% endif %}">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h5 class="fw-bold text-primary mb-0">{{ block.enrollment.batch.course.name|upper }} - {{ block.enrollment.batch.name }}</h5>
+          <span class="small text-muted fw-semibold">Criteria: {{ block.stats.criteria }}%</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-4 my-2 flex-wrap">
+          <div class="fs-2 fw-bold {% if block.stats.below_criteria %}text-danger{% else %}text-success{% endif %}">
+            {{ block.stats.percentage_display }}
+          </div>
+          {% if block.stats.percentage != None %}
+            <div class="progress flex-grow-1" style="height: 14px; min-width: 220px;">
+              <div class="progress-bar {% if block.stats.below_criteria %}bg-danger{% else %}bg-success{% endif %}"
+                   style="width: {{ block.stats.percentage }}%;"></div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="small text-muted mb-3">
+          Present {{ block.stats.present }} &nbsp;&bull;&nbsp;
+          Late {{ block.stats.late }} (half) &nbsp;&bull;&nbsp;
+          Absent {{ block.stats.absent }} &nbsp;&bull;&nbsp;
+          Total classes {{ block.stats.total }}
+        </div>
+
+        {% if block.stats.total == 0 %}
+          <div class="alert alert-light border mb-3 py-2 small">No classes held yet.</div>
+        {% elif block.stats.below_criteria %}
+          <div class="alert alert-danger mb-3">
+            <div class="fw-bold">Your attendance is below the criteria ({{ block.stats.criteria }}%).</div>
+            <div>Attend <strong>{{ block.stats.days_needed }}</strong> more days in a row to reach {{ block.stats.criteria }}%.</div>
+            <div class="small opacity-75">Late counts as half a day.</div>
+          </div>
+        {% else %}
+          <div class="alert alert-success mb-3 py-2">
+            <strong>Criteria met. Keep it up!</strong>
+          </div>
+        {% endif %}
+
+        {% if block.records %}
+          <details>
+            <summary class="small fw-semibold text-primary" style="cursor:pointer;">View recent day-wise record (last {{ block.records|length }})</summary>
+            <div class="table-responsive mt-2">
+              <table class="table table-sm table-bordered mb-0">
+                <thead class="table-light">
+                  <tr><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  {% for r in block.records %}
+                    <tr>
+                      <td>{{ r.date|date:'d M Y' }}</td>
+                      <td>
+                        {% if r.status == 'P' %}<span class="badge text-bg-success">Present</span>
+                        {% elif r.status == 'L' %}<span class="badge text-bg-warning">Late (0.5)</span>
+                        {% else %}<span class="badge text-bg-danger">Absent</span>{% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="card stat-card p-4 bg-white text-muted">No enrolled courses found.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+{% block title %}Enrollment - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Enrollment</h3>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card stat-card p-4 bg-white">
+        <h5 class="fw-semibold mb-3">Enroll Student in Batch</h5>
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+          {% endif %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary w-100">Enroll Student</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card stat-card bg-white overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Student</th>
+                <th>Course &amp; Batch</th>
+                <th>Teacher</th>
+                <th>Joined On</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for enr in enrollments %}
+                <tr>
+                  <td class="fw-semibold">
+                    <a href="{% url 'admin_student_profile' enr.student.pk %}" class="text-decoration-none">{{ enr.student.full_name }}</a>
+                  </td>
+                  <td>{{ enr.batch }}</td>
+                  <td>{{ enr.batch.teacher.full_name|default:'Unassigned' }}</td>
+                  <td>{{ enr.joined_on|date:'d M Y' }}</td>
+                  <td class="text-end">
+                    <form method="post" action="{% url 'admin_enrollment_delete' enr.pk %}" class="d-inline" onsubmit="return confirm('Remove this enrollment?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No enrollments yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

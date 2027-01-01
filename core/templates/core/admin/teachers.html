@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% block title %}Teachers - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Teachers</h3>
+    <a href="{% url 'admin_teacher_add' %}" class="btn btn-primary">+ Add Teacher</a>
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or subject...">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-primary">Search</button>
+      {% if q %}<a href="{% url 'admin_teachers' %}" class="btn btn-outline-secondary">Reset</a>{% endif %}
+    </div>
+  </form>
+
+  <div class="card stat-card bg-white overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Subject</th>
+            <th>Batches</th>
+            <th>Salary/month</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teachers %}
+            <tr>
+              <td>
+                {% if t.photo %}
+                  <img src="{{ t.photo.url }}" alt="{{ t.full_name }}" class="rounded-circle object-fit-cover" width="38" height="38">
+                {% else %}
+                  <div class="rounded-circle bg-secondary-subtle text-secondary d-inline-flex align-items-center justify-content-center fw-bold" style="width:38px;height:38px;">
+                    {{ t.full_name|slice:":1"|upper }}
+                  </div>
+                {% endif %}
+              </td>
+              <td class="fw-semibold">{{ t.full_name }}</td>
+              <td>{{ t.subject }}</td>
+              <td>{{ t.batch_count }}</td>
+              <td>Rs {{ t.monthly_salary|floatformat:0 }}</td>
+              <td>
+                {% if t.is_active %}<span class="badge text-bg-success">Active</span>
+                {% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'admin_teacher_profile' t.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+                <a href="{% url 'admin_teacher_edit' t.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No teachers found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

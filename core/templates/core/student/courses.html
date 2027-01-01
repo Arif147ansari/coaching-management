@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% block title %}My Courses - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <h3 class="fw-bold mb-3">My Courses</h3>
+
+  <div class="d-flex flex-column gap-3">
+    {% for card in cards %}
+      <div class="card stat-card p-4 bg-white border-start border-4 border-primary">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+          <div class="flex-grow-1">
+            <h5 class="fw-bold text-primary mb-1">{{ card.enrollment.batch.course.name|upper }}</h5>
+            <div class="small text-muted">Batch: {{ card.enrollment.batch.name }} &bull; {{ card.enrollment.batch.timing }}</div>
+            <div class="small text-muted mb-2">Teacher: {{ card.enrollment.batch.teacher.full_name|default:'Unassigned' }}</div>
+            <div class="small mb-2">
+              Fee Rs {{ card.fee.total_fee|floatformat:0 }} &nbsp;&nbsp;
+              Paid Rs {{ card.fee.paid|floatformat:0 }} &nbsp;&nbsp;
+              {% if card.fee.due > 0 %}
+                <span class="text-danger fw-bold">Due Rs {{ card.fee.due|floatformat:0 }}</span>
+              {% else %}
+                <span class="text-success fw-bold">Paid in full</span>
+              {% endif %}
+            </div>
+            <div class="small fw-semibold {% if card.attendance.below_criteria %}text-danger{% else %}text-success{% endif %}">
+              Attendance: {{ card.attendance.percentage_display }}
+              (Criteria: {{ card.attendance.criteria }}%)
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'student_attendance' %}" class="btn btn-outline-primary btn-sm">Attendance</a>
+            <a href="{% url 'student_fees' %}" class="btn btn-outline-secondary btn-sm">Fees</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card stat-card p-4 bg-white text-muted">You are not enrolled in any courses yet.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

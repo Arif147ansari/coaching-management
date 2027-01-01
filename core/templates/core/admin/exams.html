@@ -1,0 +1,81 @@
+{% extends 'core/base.html' %}
+{% block title %}Exams and Results - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <h3 class="fw-bold mb-3">Exams and Results</h3>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card stat-card p-4 bg-white">
+        <h5 class="fw-semibold mb-3">+ New Exam</h5>
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+          {% endif %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary w-100">Create Exam &amp; Enter Marks</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card stat-card bg-white overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Exam &amp; Subject</th>
+                <th>Batch</th>
+                <th>Date</th>
+                <th>Marks</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for exam in exams %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ exam.name }}</div>
+                    <div class="small text-muted">{{ exam.subject }} &bull; {{ exam.exam_type }}</div>
+                  </td>
+                  <td>{{ exam.batch }}</td>
+                  <td class="small">{{ exam.date|date:'d M Y' }}</td>
+                  <td class="small">{{ exam.total_marks }} (Pass {{ exam.passing_marks }})</td>
+                  <td>
+                    {% if exam.is_published %}
+                      <span class="badge text-bg-success">Published</span>
+                    {% else %}
+                      <span class="badge text-bg-warning">Draft</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <a href="{% url 'admin_exam_marks' exam.pk %}" class="btn btn-sm btn-primary">Marks</a>
+                    <form method="post" action="{% url 'admin_exam_toggle_publish' exam.pk %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm {% if exam.is_published %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                        {% if exam.is_published %}Unpublish{% else %}Publish{% endif %}
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'admin_exam_delete' exam.pk %}" class="d-inline" onsubmit="return confirm('Delete exam {{ exam.name }}?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No exams created yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

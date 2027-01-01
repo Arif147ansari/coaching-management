@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+{% block title %}My Profile - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">My Profile</h3>
+    <span class="badge text-bg-light border">View Only</span>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card stat-card p-4 bg-white">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          {% if teacher.photo %}
+            <img src="{{ teacher.photo.url }}" alt="{{ teacher.full_name }}" class="rounded-circle object-fit-cover" width="72" height="72">
+          {% else %}
+            <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold fs-3" style="width:72px;height:72px;">
+              {{ teacher.full_name|slice:":1"|upper }}
+            </div>
+          {% endif %}
+          <div>
+            <h4 class="fw-bold mb-1">{{ teacher.full_name }}</h4>
+            <div class="text-muted small">{{ teacher.subject }} &bull; {{ teacher.qualification }}</div>
+          </div>
+        </div>
+
+        <table class="table table-borderless table-sm mb-0">
+          <tr><th style="width:150px;">Username:</th><td><code>{{ teacher.user.username }}</code></td></tr>
+          <tr><th>Phone:</th><td>{{ teacher.phone }}</td></tr>
+          <tr><th>Joining Date:</th><td>{{ teacher.joining_date|date:'d M Y' }}</td></tr>
+          <tr><th>Monthly Salary:</th><td>Rs {{ teacher.monthly_salary|floatformat:0 }}</td></tr>
+          <tr><th>Address:</th><td>{{ teacher.address|default:'-' }}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card stat-card p-4 bg-white">
+        <h5 class="fw-semibold mb-3">Change Password</h5>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in pwd_form %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-success w-100">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

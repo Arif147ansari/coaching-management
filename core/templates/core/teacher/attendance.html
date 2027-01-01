@@ -1,0 +1,88 @@
+{% extends 'core/base.html' %}
+{% block title %}Mark Attendance - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold mb-0">Mark Attendance</h3>
+      <small class="text-muted">Own batches only &bull; Late counts as half a day (0.5)</small>
+    </div>
+  </div>
+
+  <form method="get" class="card stat-card p-3 bg-white mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold text-secondary">Batch</label>
+        <select name="batch" class="form-select">
+          {% for b in batches %}
+            <option value="{{ b.pk }}" {% if selected_batch and selected_batch.pk == b.pk %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Date</label>
+        <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-control">
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-success px-4">Load</button>
+      </div>
+    </div>
+  </form>
+
+  {% if selected_batch %}
+    <form method="post" class="card stat-card bg-white overflow-hidden">
+      {% csrf_token %}
+      <input type="hidden" name="batch_id" value="{{ selected_batch.pk }}">
+      <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th class="text-center">Present</th>
+              <th class="text-center">Absent</th>
+              <th class="text-center">Late (half day)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td class="fw-semibold">{{ row.student.full_name }}</td>
+                <td class="text-center">
+                  <input type="radio" class="form-check-input att-present" name="status_{{ row.student.pk }}" value="P" {% if row.status == 'P' %}checked{% endif %}>
+                </td>
+                <td class="text-center">
+                  <input type="radio" class="form-check-input" name="status_{{ row.student.pk }}" value="A" {% if row.status == 'A' %}checked{% endif %}>
+                </td>
+                <td class="text-center">
+                  <input type="radio" class="form-check-input" name="status_{{ row.student.pk }}" value="L" {% if row.status == 'L' %}checked{% endif %}>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No active students in this batch.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if rows %}
+        <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center">
+          <div class="d-flex gap-2">
+            <button type="button" id="mark-all-present" class="btn btn-outline-secondary">Mark All Present</button>
+            <button type="submit" class="btn btn-success px-4">Save</button>
+          </div>
+          <small class="text-muted">One page, one Save for the whole batch</small>
+        </div>
+      {% endif %}
+    </form>
+  {% else %}
+    <div class="alert alert-info">You have no batches assigned yet.</div>
+  {% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+  document.getElementById('mark-all-present')?.addEventListener('click', () => {
+    document.querySelectorAll('.att-present').forEach(el => { el.checked = true; });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'core/base.html' %}
+{% block title %}Teacher Dashboard - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <h3 class="fw-bold mb-3">Welcome, {{ teacher.full_name }}</h3>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card stat-card p-3 bg-white border-start border-4 border-success">
+        <div class="small text-muted">Classes today</div>
+        <div class="fs-2 fw-bold">{{ batch_count }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card p-3 bg-white border-start border-4 border-primary">
+        <div class="small text-muted">My batches</div>
+        <div class="fs-2 fw-bold">{{ batch_count }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card p-3 bg-white border-start border-4 border-info">
+        <div class="small text-muted">My students</div>
+        <div class="fs-2 fw-bold">{{ student_count }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card p-3 bg-white border-start border-4 border-warning">
+        <div class="small text-muted">My attendance ({{ today|date:'M' }})</div>
+        <div class="fs-2 fw-bold">{{ month_att.percentage_display }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card stat-card p-4 bg-white h-100">
+        <h5 class="fw-semibold mb-3">Today's schedule</h5>
+        <div class="d-flex flex-column gap-3">
+          {% for b in batches %}
+            <div class="p-3 rounded border border-success bg-success-subtle bg-opacity-25 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold text-success">{{ b.timing }}</div>
+                <div class="small fw-semibold">{{ b.course.name }} {{ b.name }} &nbsp;|&nbsp; {{ b.student_count }} students</div>
+              </div>
+              <a href="{% url 'teacher_attendance' %}?batch={{ b.pk }}" class="btn btn-sm btn-success">Attendance</a>
+            </div>
+          {% empty %}
+            <p class="text-muted mb-0">No batches assigned yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card stat-card p-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-semibold mb-0">Notices</h5>
+          <a href="{% url 'teacher_notices' %}" class="small text-decoration-none">Post / View all</a>
+        </div>
+        <div class="d-flex flex-column gap-3">
+          {% for n in notices %}
+            <div class="border-bottom pb-2">
+              <div class="small text-success fw-semibold">{{ n.created_at|date:'d M' }}</div>
+              <div class="fw-semibold">{{ n.title }}</div>
+              <div class="small text-muted">{{ n.message|truncatewords:14 }}</div>
+            </div>
+          {% empty %}
+            <p class="text-muted small mb-0">No notices yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

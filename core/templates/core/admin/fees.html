@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+{% block title %}Fees - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Fees</h3>
+    <a href="{% url 'admin_fee_add' %}" class="btn btn-primary">+ Add Payment</a>
+  </div>
+
+  <div class="mb-3 d-flex gap-2">
+    <a href="?tab=due" class="btn {% if tab != 'payments' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Due List</a>
+    <a href="?tab=payments" class="btn {% if tab == 'payments' %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Payments</a>
+  </div>
+
+  {% if tab == 'payments' %}
+    <div class="card stat-card bg-white overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Receipt #</th>
+              <th>Date</th>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Amount</th>
+              <th>Mode</th>
+              <th class="text-end">Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+              <tr>
+                <td>#{{ p.id|stringformat:'04d' }}</td>
+                <td>{{ p.paid_on|date:'d M Y' }}</td>
+                <td class="fw-semibold">{{ p.enrollment.student.full_name }}</td>
+                <td>{{ p.enrollment.batch.course.name }} ({{ p.enrollment.batch.name }})</td>
+                <td class="fw-semibold text-success">Rs {{ p.amount|floatformat:0 }}</td>
+                <td>{{ p.mode }}</td>
+                <td class="text-end">
+                  <a href="{% url 'admin_fee_receipt' p.pk %}" class="btn btn-sm btn-outline-secondary">Print</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No payments recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card stat-card bg-white overflow-hidden">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Fee</th>
+              <th>Paid</th>
+              <th>Due</th>
+              <th class="text-end">Action / Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in fee_rows %}
+              <tr class="{% if row.due > 0 %}table-danger{% else %}table-success{% endif %}">
+                <td class="fw-semibold">{{ row.enrollment.student.full_name }}</td>
+                <td>{{ row.enrollment.batch.course.name }} ({{ row.enrollment.batch.name }})</td>
+                <td>Rs {{ row.total_fee|floatformat:0 }}</td>
+                <td>Rs {{ row.paid|floatformat:0 }}</td>
+                <td class="fw-bold {% if row.due > 0 %}text-danger{% else %}text-success{% endif %}">
+                  Rs {{ row.due|floatformat:0 }}
+                </td>
+                <td class="text-end">
+                  {% if row.due > 0 %}
+                    <a href="{% url 'admin_fee_add' %}?enrollment={{ row.enrollment.pk }}" class="btn btn-sm btn-primary">Pay</a>
+                  {% endif %}
+                  {% if row.last_payment %}
+                    <a href="{% url 'admin_fee_receipt' row.last_payment.pk %}" class="btn btn-sm btn-light border">Print</a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No student enrollments found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mt-2 small text-muted">
+      <span class="badge text-bg-danger me-1">&nbsp;</span> Pending fees &nbsp;&nbsp;
+      <span class="badge text-bg-success me-1">&nbsp;</span> Fully paid
+    </div>
+  {% endif %}
+{% endblock %}

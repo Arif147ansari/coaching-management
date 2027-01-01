@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+{% block title %}My Salary - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold mb-0">My Salary</h3>
+      <small class="text-muted">Monthly salary: Rs {{ teacher.monthly_salary|floatformat:0 }} &bull; View only</small>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card stat-card p-3 bg-white border-start border-4 border-success">
+        <div class="small text-muted">Total paid (all months)</div>
+        <div class="fs-3 fw-bold text-success">Rs {{ salary_data.total_paid|floatformat:0 }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card stat-card p-3 bg-white border-start border-4 border-danger">
+        <div class="small text-muted">Total due (all months)</div>
+        <div class="fs-3 fw-bold text-danger">Rs {{ salary_data.total_due|floatformat:0 }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card stat-card bg-white overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Month</th>
+            <th>Salary</th>
+            <th>Paid</th>
+            <th>Due</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in salary_data.months %}
+            <tr>
+              <td class="fw-semibold">{{ row.month|date:'M Y' }}</td>
+              <td>Rs {{ row.salary|floatformat:0 }}</td>
+              <td>Rs {{ row.paid|floatformat:0 }}</td>
+              <td class="{% if row.due > 0 %}text-danger fw-semibold{% endif %}">Rs {{ row.due|floatformat:0 }}</td>
+              <td>
+                <span class="badge {% if row.status == 'Paid' %}text-bg-success{% elif row.status == 'Partial' %}text-bg-warning{% else %}text-bg-danger{% endif %}">
+                  {{ row.status }}
+                </span>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No salary months yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+{% block title %}Fee Receipt #{{ payment.id|stringformat:'04d' }}{% endblock %}
+{% block extra_css %}
+<style>
+  @media print {
+    .topbar, .sidebar, .no-print { display: none !important; }
+    main { padding: 0 !important; }
+    .receipt-box { box-shadow: none !important; border: 1px solid #000 !important; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+  <div class="no-print mb-3 d-flex justify-content-between align-items-center" style="max-width: 650px; margin: 0 auto;">
+    {% if is_student_view %}
+      <a href="{% url 'student_fees' %}" class="btn btn-outline-secondary btn-sm">Back to My Fees</a>
+      <div class="d-flex gap-2">
+        <a href="{% url 'student_fee_receipt_pdf' payment.pk %}" class="btn btn-outline-primary btn-sm">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print Receipt</button>
+      </div>
+    {% else %}
+      <a href="{% url 'admin_fees' %}" class="btn btn-outline-secondary btn-sm">Back to Fees</a>
+      <div class="d-flex gap-2">
+        <a href="{% url 'admin_fee_receipt_pdf' payment.pk %}" class="btn btn-outline-primary btn-sm">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print Receipt</button>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card stat-card p-4 bg-white receipt-box mx-auto" style="max-width: 650px;">
+    <div class="text-center border-bottom pb-3 mb-3">
+      <h4 class="fw-bold mb-1">{{ COACHING_NAME|upper }}</h4>
+      <div class="small text-muted">{{ COACHING_ADDRESS }} &nbsp;|&nbsp; {{ COACHING_PHONE }}</div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <h5 class="text-primary fw-bold mb-0">FEE RECEIPT</h5>
+      <div class="text-end small">
+        <div><strong>No:</strong> {{ payment.id|stringformat:'04d' }}</div>
+        <div><strong>Date:</strong> {{ payment.paid_on|date:'d-m-Y' }}</div>
+      </div>
+    </div>
+
+    <table class="table table-borderless table-sm mb-3">
+      <tr><th style="width: 130px;">Student:</th><td>{{ payment.enrollment.student.full_name }}</td></tr>
+      <tr><th>Course:</th><td>{{ payment.enrollment.batch.course.name }} - {{ payment.enrollment.batch.name }}</td></tr>
+      <tr><th>Mode:</th><td>{{ payment.mode }}</td></tr>
+    </table>
+
+    <div class="border rounded p-3 bg-light mb-4">
+      <div class="d-flex justify-content-between mb-2">
+        <span>Paid now</span>
+        <strong>Rs {{ payment.amount|floatformat:2 }}</strong>
+      </div>
+      <div class="d-flex justify-content-between mb-2">
+        <span>Total fee</span>
+        <span>Rs {{ summary.total_fee|floatformat:2 }}</span>
+      </div>
+      <div class="d-flex justify-content-between mb-2">
+        <span>Paid so far</span>
+        <span>Rs {{ summary.paid|floatformat:2 }}</span>
+      </div>
+      <hr class="my-2">
+      <div class="d-flex justify-content-between fw-bold {% if summary.due > 0 %}text-danger{% else %}text-success{% endif %}">
+        <span>Balance due</span>
+        <span>Rs {{ summary.due|floatformat:2 }}</span>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end pt-4">
+      <div class="border-top pt-1 px-3 small text-muted">Signature</div>
+      <button onclick="window.print()" class="btn btn-primary no-print">Print</button>
+    </div>
+  </div>
+{% endblock %}

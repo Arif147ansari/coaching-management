@@ -1,0 +1,116 @@
+{% extends 'core/base.html' %}
+{% block title %}Reports - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <h3 class="fw-bold mb-4">Reports</h3>
+
+  <div class="row g-4">
+    <!-- 1. Due Fees -->
+    <div class="col-lg-6">
+      <div class="card stat-card bg-white overflow-hidden h-100">
+        <div class="card-header bg-danger text-white fw-semibold d-flex justify-content-between">
+          <span>Due Fees</span>
+          <span>{{ due_fees|length }} pending</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Course</th><th>Paid</th><th>Due</th></tr>
+            </thead>
+            <tbody>
+              {% for row in due_fees %}
+                <tr>
+                  <td class="fw-semibold">{{ row.enrollment.student.full_name }}</td>
+                  <td class="small">{{ row.enrollment.batch.course.name }}</td>
+                  <td>Rs {{ row.paid|floatformat:0 }}</td>
+                  <td class="fw-bold text-danger">Rs {{ row.due|floatformat:0 }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">All fees are fully paid!</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Students Below Attendance Criteria -->
+    <div class="col-lg-6">
+      <div class="card stat-card bg-white overflow-hidden h-100">
+        <div class="card-header bg-warning text-dark fw-semibold d-flex justify-content-between">
+          <span>Students Below Attendance Criteria</span>
+          <span>{{ below_attendance|length }} flagged</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Batch</th><th>Attend. %</th><th>Days Needed</th></tr>
+            </thead>
+            <tbody>
+              {% for row in below_attendance %}
+                <tr>
+                  <td class="fw-semibold">{{ row.enrollment.student.full_name }}</td>
+                  <td class="small">{{ row.enrollment.batch }}</td>
+                  <td class="fw-bold text-danger">{{ row.stats.percentage_display }} / {{ row.stats.criteria }}%</td>
+                  <td><span class="badge text-bg-danger">{{ row.stats.days_needed }} days</span></td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">All students meet attendance criteria.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Monthly Collection vs Salary Paid -->
+    <div class="col-lg-6">
+      <div class="card stat-card bg-white overflow-hidden h-100">
+        <div class="card-header bg-primary text-white fw-semibold">Monthly Collection &amp; Salary Paid</div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Month</th><th>Fee Collected</th><th>Salary Paid</th></tr>
+            </thead>
+            <tbody>
+              {% for row in monthly_summary %}
+                <tr>
+                  <td class="fw-semibold">{{ row.month|date:'M Y' }}</td>
+                  <td class="text-success fw-semibold">Rs {{ row.fee_collected|floatformat:0 }}</td>
+                  <td class="text-secondary">Rs {{ row.salary_paid|floatformat:0 }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Salary Due -->
+    <div class="col-lg-6">
+      <div class="card stat-card bg-white overflow-hidden h-100">
+        <div class="card-header bg-dark text-white fw-semibold d-flex justify-content-between">
+          <span>Salary Due (All Months)</span>
+          <span>{{ salary_due_list|length }} pending</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Teacher</th><th>Paid Total</th><th>Total Due</th></tr>
+            </thead>
+            <tbody>
+              {% for row in salary_due_list %}
+                <tr>
+                  <td class="fw-semibold">{{ row.teacher.full_name }}</td>
+                  <td>Rs {{ row.total_paid|floatformat:0 }}</td>
+                  <td class="fw-bold text-danger">Rs {{ row.total_due|floatformat:0 }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-3">All teacher salaries are paid!</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ student.full_name }} - Student Profile{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Student Profile</h3>
+    <a href="{% url 'admin_students' %}" class="btn btn-outline-secondary btn-sm">Back to Students</a>
+  </div>
+
+  <div class="card stat-card p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        {% if student.photo %}
+          <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="rounded-circle object-fit-cover" width="72" height="72">
+        {% else %}
+          <div class="rounded-circle bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center fw-bold fs-3" style="width:72px;height:72px;">
+            {{ student.full_name|slice:":1"|upper }}
+          </div>
+        {% endif %}
+        <div>
+          <h4 class="fw-bold mb-1">
+            {{ student.full_name }}
+            {% if not student.is_active %}<span class="badge text-bg-secondary fs-6">Inactive</span>{% endif %}
+          </h4>
+          <div class="text-muted small">
+            Phone: {{ student.phone }} &nbsp;|&nbsp; Guardian: {{ student.guardian_name }} ({{ student.guardian_phone }})
+          </div>
+          <div class="text-muted small mt-1">
+            Admitted: {{ student.admission_date|date:'d M Y' }} &nbsp;|&nbsp; Address: {{ student.address|default:'-' }} &nbsp;|&nbsp; Username: <code>{{ student.user.username }}</code>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'admin_enrollments' %}?student={{ student.pk }}" class="btn btn-outline-primary">+ Enroll in Batch</a>
+        <a href="{% url 'admin_student_edit' student.pk %}" class="btn btn-warning">Edit</a>
+        <form method="post" action="{% url 'admin_student_delete' student.pk %}" class="d-inline" onsubmit="return confirm('Delete student {{ student.full_name }}?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="card stat-card p-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-semibold mb-0">Enrolled Courses &amp; Batches</h5>
+      <div class="small">
+        Total Fee: <strong>Rs {{ fee_summary.total_fee|floatformat:0 }}</strong> &nbsp;|&nbsp;
+        Paid: <strong class="text-success">Rs {{ fee_summary.total_paid|floatformat:0 }}</strong> &nbsp;|&nbsp;
+        Due: <strong class="text-danger">Rs {{ fee_summary.total_due|floatformat:0 }}</strong>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Course</th>
+            <th>Batch</th>
+            <th>Teacher</th>
+            <th>Timing</th>
+            <th>Attendance</th>
+            <th>Fee / Paid / Due</th>
+            <th class="text-end">Report Card</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in enrollment_rows %}
+            <tr>
+              <td class="fw-semibold">{{ row.enrollment.batch.course.name }}</td>
+              <td>{{ row.enrollment.batch.name }}</td>
+              <td>{{ row.enrollment.batch.teacher.full_name|default:'Unassigned' }}</td>
+              <td>{{ row.enrollment.batch.timing }}</td>
+              <td>
+                <span class="badge {% if row.attendance.below_criteria %}text-bg-danger{% else %}text-bg-success{% endif %}">
+                  {{ row.attendance.percentage_display }}
+                </span>
+              </td>
+              <td class="small">
+                Rs {{ row.fee.total_fee|floatformat:0 }} /
+                <span class="text-success">Rs {{ row.fee.paid|floatformat:0 }}</span> /
+                <span class="text-danger">Rs {{ row.fee.due|floatformat:0 }}</span>
+              </td>
+              <td class="text-end">
+                {% if row.has_results %}
+                  <a href="{% url 'admin_report_card_pdf' student.pk row.enrollment.batch.course.pk %}" class="btn btn-sm btn-outline-primary">PDF</a>
+                {% else %}
+                  <span class="text-muted small">-</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-3">Not enrolled in any batch yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

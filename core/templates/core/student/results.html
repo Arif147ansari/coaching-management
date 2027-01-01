@@ -1,0 +1,78 @@
+{% extends 'core/base.html' %}
+{% block title %}My Results - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">My Results</h3>
+    <small class="text-muted">Only published results are shown</small>
+  </div>
+
+  <div class="d-flex flex-column gap-4">
+    {% for ev in evaluations %}
+      <div class="card stat-card p-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h5 class="fw-bold text-primary mb-0">{{ ev.course.name|upper }}</h5>
+          <div class="fw-bold text-success">
+            Overall {{ ev.overall_percent|floatformat:'-1' }}% &nbsp;&bull;&nbsp; Grade {{ ev.overall_grade }}
+          </div>
+        </div>
+
+        <div class="table-responsive mb-3">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Subject</th>
+                <th>Exam</th>
+                <th>Marks</th>
+                <th>%</th>
+                <th>Grade</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in ev.rows %}
+                <tr>
+                  <td class="fw-semibold">{{ row.exam.subject }}</td>
+                  <td>{{ row.exam.name }}</td>
+                  <td>
+                    {% if row.is_absent %}
+                      <span class="badge text-bg-secondary">AB</span>
+                    {% else %}
+                      {{ row.marks_display }} / {{ row.exam.total_marks }}
+                    {% endif %}
+                  </td>
+                  <td>{{ row.percent_display }}</td>
+                  <td class="fw-semibold">{{ row.grade }}</td>
+                  <td>
+                    {% if row.passed %}
+                      <span class="text-success fw-semibold">Pass</span>
+                    {% else %}
+                      <span class="text-danger fw-semibold">{{ row.status_label }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alert {% if ev.passed %}alert-success{% else %}alert-danger{% endif %} d-flex justify-content-between align-items-center flex-wrap gap-3 mb-0">
+          <div>
+            <div class="fw-bold">
+              Result: {{ ev.result_label }} &nbsp;&nbsp;|&nbsp;&nbsp;
+              Division: {{ ev.division }} &nbsp;&nbsp;|&nbsp;&nbsp;
+              Rank in batch: {% if ev.rank %}{{ ev.rank }} of {{ ev.batch_size }}{% else %}N/A{% endif %}
+            </div>
+            <div class="small mt-1">Attendance: {{ ev.attendance.percentage_display }}</div>
+          </div>
+          <a href="{% url 'student_report_card_pdf' ev.course.pk %}" class="btn btn-primary fw-semibold">
+            Download Report Card (PDF)
+          </a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card stat-card p-4 bg-white text-muted text-center">
+        No published exam results available yet.
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

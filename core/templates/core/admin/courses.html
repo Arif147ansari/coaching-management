@@ -1,0 +1,70 @@
+{% extends 'core/base.html' %}
+{% block title %}Courses - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Courses</h3>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card stat-card p-4 bg-white">
+        <h5 class="fw-semibold mb-3">Add Course</h5>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">{{ field.label }}</label>
+              {{ field }}
+              {% if field.name == 'min_attendance_percent' %}
+                <div class="form-text text-warning-emphasis">Default 75, Admin can change it (1-99).</div>
+              {% elif field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+              {% endif %}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary w-100">Save Course</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card stat-card bg-white overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Course Name</th>
+                <th>Fee (Rs)</th>
+                <th>Duration</th>
+                <th>Min Attend. %</th>
+                <th>Batches</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for course in courses %}
+                <tr>
+                  <td class="fw-semibold">{{ course.name }}</td>
+                  <td>Rs {{ course.fee|floatformat:0 }}</td>
+                  <td>{{ course.duration }}</td>
+                  <td><span class="badge text-bg-info">{{ course.min_attendance_percent }}%</span></td>
+                  <td>{{ course.batch_count }}</td>
+                  <td class="text-end">
+                    <a href="{% url 'admin_course_edit' course.pk %}" class="btn btn-sm btn-outline-warning">Edit / Batches</a>
+                    <form method="post" action="{% url 'admin_course_delete' course.pk %}" class="d-inline" onsubmit="return confirm('Delete course {{ course.name }}?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No courses added yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

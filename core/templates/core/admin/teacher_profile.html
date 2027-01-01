@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ teacher.full_name }} - Teacher Profile{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Teacher Profile</h3>
+    <a href="{% url 'admin_teachers' %}" class="btn btn-outline-secondary btn-sm">Back to Teachers</a>
+  </div>
+
+  <div class="card stat-card p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        {% if teacher.photo %}
+          <img src="{{ teacher.photo.url }}" alt="{{ teacher.full_name }}" class="rounded-circle object-fit-cover" width="72" height="72">
+        {% else %}
+          <div class="rounded-circle bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center fw-bold fs-3" style="width:72px;height:72px;">
+            {{ teacher.full_name|slice:":1"|upper }}
+          </div>
+        {% endif %}
+        <div>
+          <h4 class="fw-bold mb-1">
+            {{ teacher.full_name }}
+            {% if not teacher.is_active %}<span class="badge text-bg-secondary fs-6">Inactive</span>{% endif %}
+          </h4>
+          <div class="text-muted small">
+            {{ teacher.subject }} &nbsp;|&nbsp; {{ teacher.qualification }} &nbsp;|&nbsp; Joined: {{ teacher.joining_date|date:'d M Y' }}
+          </div>
+          <div class="text-muted small mt-1">
+            Phone: {{ teacher.phone }} &nbsp;&nbsp; Address: {{ teacher.address|default:'-' }} &nbsp;&nbsp; Username: <code>{{ teacher.user.username }}</code>
+          </div>
+        </div>
+      </div>
+      <a href="{% url 'admin_teacher_edit' teacher.pk %}" class="btn btn-warning">Edit</a>
+    </div>
+  </div>
+
+  <div class="card stat-card p-4 bg-white mb-4">
+    <h5 class="fw-semibold mb-3">Teaching (courses and batches)</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Course</th>
+            <th>Batch</th>
+            <th>Timing</th>
+            <th>Students</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for batch in batches %}
+            <tr>
+              <td class="fw-semibold">{{ batch.course.name }}</td>
+              <td>{{ batch.name }}</td>
+              <td>{{ batch.timing }}</td>
+              <td>{{ batch.student_count }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No batches assigned yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card stat-card p-4 bg-white border-start border-4 border-success">
+        <div class="fw-semibold mb-2">Attendance ({{ today|date:'F Y' }})</div>
+        <div class="small text-muted mb-2">
+          Present {{ month_attendance.present }} &nbsp;&bull;&nbsp; Absent {{ month_attendance.absent }} &nbsp;&bull;&nbsp; Late {{ month_attendance.late }}
+        </div>
+        <div class="fs-3 fw-bold text-success">{{ month_attendance.percentage_display }}</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card stat-card p-4 bg-white border-start border-4 border-warning">
+        <div class="fw-semibold mb-2">Salary ({{ today|date:'F Y' }})</div>
+        <div class="small text-muted mb-2">
+          Salary Rs {{ month_salary.salary|floatformat:0 }} &nbsp;&bull;&nbsp; Paid Rs {{ month_salary.paid|floatformat:0 }}
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="fs-4 fw-bold text-danger">Due Rs {{ month_salary.due|floatformat:0 }}</div>
+          <span class="badge {% if month_salary.status == 'Paid' %}text-bg-success{% elif month_salary.status == 'Partial' %}text-bg-warning{% else %}text-bg-danger{% endif %}">
+            {{ month_salary.status }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

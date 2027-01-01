@@ -1,0 +1,92 @@
+{% extends 'core/base.html' %}
+{% block title %}Study Material - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <h3 class="fw-bold mb-3">Study Material</h3>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card stat-card p-4 bg-white">
+        <h5 class="fw-semibold mb-3">Upload</h5>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary d-block">{{ form.kind.label }}</label>
+            <div class="d-flex gap-4">
+              {% for radio in form.kind %}
+                <div class="form-check">
+                  {{ radio.tag }}
+                  <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                </div>
+              {% endfor %}
+            </div>
+            {% for error in form.kind.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">{{ form.title.label }}</label>
+            {{ form.title }}
+            {% for error in form.title.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">{{ form.course.label }}</label>
+            {{ form.course }}
+            {% for error in form.course.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">{{ form.file.label }}</label>
+            {{ form.file }}
+            {% for error in form.file.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">{{ form.answer_key.label }}</label>
+            {{ form.answer_key }}
+            {% for error in form.answer_key.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Upload</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card stat-card p-4 bg-white">
+        <h5 class="fw-semibold mb-3">Uploaded items</h5>
+        <div class="d-flex flex-column gap-3">
+          {% for item in materials %}
+            <div class="border rounded p-3 d-flex justify-content-between align-items-center bg-light gap-3">
+              <div class="d-flex align-items-center gap-3">
+                <span class="badge text-bg-danger px-2 py-2">PDF</span>
+                <div>
+                  <div class="fw-semibold">{{ item.title }}</div>
+                  <div class="small text-muted mt-1">
+                    {% if item.kind == 'PAPER' %}
+                      <span class="badge text-bg-warning">Practice Paper</span>
+                    {% else %}
+                      <span class="badge text-bg-info">E-Book</span>
+                    {% endif %}
+                    <span class="ms-1">{{ item.course.name }}</span>
+                    &nbsp;&bull;&nbsp;
+                    <a href="{{ item.file.url }}" target="_blank" class="text-decoration-none">Open PDF</a>
+                    {% if item.answer_key %}
+                      &nbsp;|&nbsp;
+                      <a href="{{ item.answer_key.url }}" target="_blank" class="text-decoration-none text-success">Answer Key</a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              <form method="post" action="{% url 'admin_material_delete' item.pk %}" onsubmit="return confirm('Delete {{ item.title }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">&times;</button>
+              </form>
+            </div>
+          {% empty %}
+            <p class="text-muted text-center py-4 mb-0">No study material uploaded yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

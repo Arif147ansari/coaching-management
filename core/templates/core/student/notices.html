@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+{% block title %}Notices - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Notices</h3>
+    <span class="badge text-bg-light border">Read Only</span>
+  </div>
+
+  <div class="d-flex flex-column gap-3">
+    {% for n in notices %}
+      <div class="card stat-card p-4 bg-white border-start border-4 border-primary">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="small text-primary fw-semibold">{{ n.created_at|date:'d M Y, h:i A' }}</span>
+          <span class="badge text-bg-light border">{{ n.batch|default:'For Everyone' }}</span>
+        </div>
+        <h5 class="fw-bold mb-1">{{ n.title }}</h5>
+        <p class="mb-0 text-secondary">{{ n.message }}</p>
+      </div>
+    {% empty %}
+      <div class="card stat-card p-4 bg-white text-muted text-center">No notices yet.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

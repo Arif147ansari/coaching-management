@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ batch }} Students{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold mb-0">{{ batch }}</h3>
+      <small class="text-muted">Timing: {{ batch.timing }}</small>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'teacher_attendance' %}?batch={{ batch.pk }}" class="btn btn-success btn-sm">Mark Attendance</a>
+      <a href="{% url 'teacher_batches' %}" class="btn btn-outline-secondary btn-sm">Back to My Batches</a>
+    </div>
+  </div>
+
+  <div class="card stat-card bg-white overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Phone</th>
+            <th>Guardian</th>
+            <th>Joined On</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enr in enrollments %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td class="fw-semibold">{{ enr.student.full_name }}</td>
+              <td>{{ enr.student.phone }}</td>
+              <td>{{ enr.student.guardian_name }} ({{ enr.student.guardian_phone }})</td>
+              <td>{{ enr.joined_on|date:'d M Y' }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No active students in this batch.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

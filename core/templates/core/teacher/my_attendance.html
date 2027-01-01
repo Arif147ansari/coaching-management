@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% block title %}My Attendance - {{ COACHING_NAME }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-0">My Attendance: {{ target_month|date:'F Y' }}</h3>
+      <small class="text-muted">View only</small>
+    </div>
+    <form method="get" class="d-flex align-items-center gap-2">
+      <input type="month" name="month" value="{{ month_value }}" class="form-control form-control-sm" onchange="this.form.submit()">
+    </form>
+  </div>
+
+  <div class="card stat-card p-4 bg-white border-start border-4 border-success">
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      {% for d in days %}
+        <div class="rounded d-flex align-items-center justify-content-center fw-semibold small
+          {% if d.status == 'P' %}bg-success text-white
+          {% elif d.status == 'A' %}bg-danger text-white
+          {% elif d.status == 'L' %}bg-warning text-dark
+          {% else %}bg-light text-muted border{% endif %}"
+          style="width: 38px; height: 38px;"
+          title="Day {{ d.day }}{% if d.remarks %}: {{ d.remarks }}{% endif %}">
+          {{ d.day }}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      Present <strong>{{ stats.present }}</strong> &nbsp;&bull;&nbsp;
+      Absent <strong>{{ stats.absent }}</strong> &nbsp;&bull;&nbsp;
+      Late <strong>{{ stats.late }}</strong>
+    </div>
+
+    <div class="fs-2 fw-bold text-success mb-2">{{ stats.percentage_display }}</div>
+
+    <div class="small text-muted d-flex gap-4">
+      <span><span class="badge text-bg-success me-1">&nbsp;</span> Present</span>
+      <span><span class="badge text-bg-danger me-1">&nbsp;</span> Absent</span>
+      <span><span class="badge text-bg-warning me-1">&nbsp;</span> Late</span>
+      <span><span class="badge text-bg-light border me-1">&nbsp;</span> Not Marked</span>
+    </div>
+  </div>
+{% endblock %}
